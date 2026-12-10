@@ -7,11 +7,14 @@
     "Observed logged out on 2026-12-10: UI differs from india's landing (Toggle Sidebar, Apps, model selector GPT-5 Mini, /imagegeneration).",
     "Branding candidate: title is 'Chatmax App' but legal footer says 'By using Chatbot' and links https://chatbot.app/terms and /privacy (clone leftover?). Not yet confirmed as a bug.",
     "Per QA (2026-12-10): FE and BE share one codebase with chatbotapp (hubxco/fe-chatbot, hubxco/be-chatbot-wl); UI differences ship from the same source. Jira board is shared (assumed CW / 362).",
-    "TODO: production host unknown; add it to productionHosts.",
-    "Logged-out checks only until a test account / AUTH_STORAGE_STATE_B64_<envKey> is provided."
+    "Logged-out checks only until a test account / AUTH_STORAGE_STATE_B64_<envKey> is provided.",
+    "Production host chatmax.app confirmed by QA (2026-12-10)."
   ],
   "baseUrl": "",
-  "productionHosts": [],
+  "productionHosts": [
+    "chatmax.app",
+    "www.chatmax.app"
+  ],
   "jira": {
     "projectKey": "CW",
     "boardId": 362
