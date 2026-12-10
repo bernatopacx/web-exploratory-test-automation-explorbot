@@ -1,19 +1,45 @@
 {
   "id": "chatmax",
   "displayName": "Chatmax App",
-  "setupStatus": "draft",
+  "cloneOf": "india",
   "setupNotes": [
     "Cloned from india (chatbot.app) per QA (2026-12-10).",
     "Observed logged out on 2026-12-10: UI differs from india's landing (Toggle Sidebar, Apps, model selector GPT-5 Mini, /imagegeneration).",
     "Branding candidate: title is 'Chatmax App' but legal footer says 'By using Chatbot' and links https://chatbot.app/terms and /privacy (clone leftover?). Not yet confirmed as a bug.",
-    "TODO: confirm Jira project/board, FE/BE repositories (likely the india codebase), production host, auth need."
+    "Per QA (2026-12-10): FE and BE share one codebase with chatbotapp (hubxco/fe-chatbot, hubxco/be-chatbot-wl); UI differences ship from the same source. Jira board is shared (assumed CW / 362).",
+    "TODO: production host unknown; add it to productionHosts.",
+    "Logged-out checks only until a test account / AUTH_STORAGE_STATE_B64_<envKey> is provided."
   ],
   "baseUrl": "",
   "productionHosts": [],
   "jira": {
-    "projectKey": "",
-    "boardId": 0
+    "projectKey": "CW",
+    "boardId": 362
   },
+  "sourceRepository": {
+    "repository": "hubxco/fe-chatbot",
+    "baseRef": "development",
+    "diffBase": "origin/main",
+    "headRef": "HEAD"
+  },
+  "sourceRepositories": [
+    {
+      "id": "frontend",
+      "repository": "hubxco/fe-chatbot",
+      "ref": "development",
+      "path": "work/repos/fe-chatbot",
+      "diffBase": "origin/main",
+      "headRef": "HEAD"
+    },
+    {
+      "id": "backend",
+      "repository": "hubxco/be-chatbot-wl",
+      "ref": "main",
+      "path": "work/repos/be-chatbot-wl",
+      "diffBase": "origin/main",
+      "headRef": "HEAD"
+    }
+  ],
   "capabilities": [
     "chat",
     "images",
@@ -64,6 +90,5 @@
       "refresh",
       "go-back"
     ]
-  },
-  "cloneOf": "india"
+  }
 }

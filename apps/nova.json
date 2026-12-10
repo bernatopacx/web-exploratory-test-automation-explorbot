@@ -2,20 +2,46 @@
   "id": "nova",
   "displayName": "Nova",
   "envKey": "NOVA",
-  "setupStatus": "draft",
   "setupNotes": [
     "Observed logged out on 2026-12-10: marketing landing with embedded chat ('Ask anything...' textarea and input), top nav (Platform, Models, AI Store /apps, Pricing, Download, Blog), Log in / Sign up, model picker. Model cards link to https://chatnova.com (production).",
     "Landing has two 'Ask anything...' fields; primaryInput may need a stricter locator.",
-    "TODO: confirm Jira project (CHAT 'Nova' guessed) and board id; FE/BE repositories; auth need."
+    "Per QA (2026-12-10): FE and BE share one codebase with chatbotapp (hubxco/fe-chatbot, hubxco/be-chatbot-wl); UI differences ship from the same source. Jira board is shared (assumed CW / 362).",
+    "productionHosts taken from the domains the dev landing links to; confirm the actual app host.",
+    "Logged-out checks only until a test account / AUTH_STORAGE_STATE_B64_<envKey> is provided."
   ],
   "baseUrl": "",
   "productionHosts": [
-    "chatnova.com"
+    "chatnova.com",
+    "www.chatnova.com"
   ],
   "jira": {
-    "projectKey": "CHAT",
-    "boardId": 0
+    "projectKey": "CW",
+    "boardId": 362
   },
+  "sourceRepository": {
+    "repository": "hubxco/fe-chatbot",
+    "baseRef": "development",
+    "diffBase": "origin/main",
+    "headRef": "HEAD"
+  },
+  "sourceRepositories": [
+    {
+      "id": "frontend",
+      "repository": "hubxco/fe-chatbot",
+      "ref": "development",
+      "path": "work/repos/fe-chatbot",
+      "diffBase": "origin/main",
+      "headRef": "HEAD"
+    },
+    {
+      "id": "backend",
+      "repository": "hubxco/be-chatbot-wl",
+      "ref": "main",
+      "path": "work/repos/be-chatbot-wl",
+      "diffBase": "origin/main",
+      "headRef": "HEAD"
+    }
+  ],
   "capabilities": [
     "chat",
     "apps",
@@ -31,8 +57,8 @@
   ],
   "locators": {
     "primaryInput": {
-      "kind": "placeholder",
-      "value": "Ask anything..."
+      "kind": "css",
+      "value": "textarea[placeholder=\"Ask anything...\"]"
     },
     "sendButton": {
       "kind": "role",
