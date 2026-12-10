@@ -3,8 +3,10 @@
   "displayName": "Chatmax App",
   "setupStatus": "draft",
   "setupNotes": [
-    "Observed logged out on 2026-12-10: different UI from chatbotapp: 'Toggle Sidebar', 'Apps', model selector (GPT-5 Mini), /imagegeneration route. Legal footer says 'By using Chatbot' and links chatbot.app.",
-    "TODO: no Jira project matching 'Chatmax' found; confirm project/board, FE/BE repositories, production host, auth need."
+    "Cloned from india (chatbot.app) per QA (2026-12-10).",
+    "Observed logged out on 2026-12-10: UI differs from india's landing (Toggle Sidebar, Apps, model selector GPT-5 Mini, /imagegeneration).",
+    "Branding candidate: title is 'Chatmax App' but legal footer says 'By using Chatbot' and links https://chatbot.app/terms and /privacy (clone leftover?). Not yet confirmed as a bug.",
+    "TODO: confirm Jira project/board, FE/BE repositories (likely the india codebase), production host, auth need."
   ],
   "baseUrl": "",
   "productionHosts": [],
@@ -62,5 +64,6 @@
       "refresh",
       "go-back"
     ]
-  }
+  },
+  "cloneOf": "india"
 }

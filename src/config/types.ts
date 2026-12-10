@@ -10,6 +10,8 @@ export type AppConfig = {
   displayName: string;
   /** Suffix for per-app GitHub variables/secrets, e.g. APP_BASE_URL_<envKey>. Defaults to the upper-cased id. */
   envKey?: string;
+  /** App this one was cloned from (documentation only). */
+  cloneOf?: string;
   baseUrl: string;
   /** Hostnames treated as production; runs against them are refused unless ALLOW_PRODUCTION_RUN=true. */
   productionHosts?: string[];

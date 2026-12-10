@@ -1,16 +1,16 @@
 {
-  "id": "aiapp",
-  "displayName": "AI App",
-  "envKey": "AIAPP2",
+  "id": "aiapp2",
+  "displayName": "AI App 2",
   "setupStatus": "draft",
   "setupNotes": [
-    "Observed logged out on 2026-12-10: 'Ask anything...' textarea, 'Send message', 'Log in', quick actions (Help me write, Learn about, Analyze image, Summarize text). Same UI family as chatbotapp.",
-    "TODO: confirm Jira project (AA guessed from name) and board id; FE/BE repositories; production host; whether a signed-in session is needed; envKey AIAPP2 matches the existing GitHub variable."
+    "Cloned from india (chatbot.app) per QA (2026-12-10).",
+    "Observed logged out on 2026-12-10: 'Ask anything...' textarea, 'Send message', 'Log in', quick actions; legal/help links rebranded to aiapp.ai.",
+    "TODO: confirm Jira project/board (AA 'AI App' may be a different, older app), FE/BE repositories (likely the india codebase), production host, auth need."
   ],
   "baseUrl": "",
   "productionHosts": [],
   "jira": {
-    "projectKey": "AA",
+    "projectKey": "",
     "boardId": 0
   },
   "capabilities": [
@@ -18,7 +18,7 @@
   ],
   "auth": {
     "required": false,
-    "storageState": "artifacts/auth/aiapp.json"
+    "storageState": "artifacts/auth/aiapp2.json"
   },
   "ignoredConsoleErrorPatterns": [
     "Provider's accounts list is empty.",
@@ -46,7 +46,7 @@
   "explorbot": {
     "targetPath": "",
     "maxTests": 3,
-    "knowledgeFile": "artifacts/explorbot/aiapp-knowledge.md",
+    "knowledgeFile": "artifacts/explorbot/aiapp2-knowledge.md",
     "allowedActions": [
       "navigate",
       "open-modal",
@@ -56,5 +56,6 @@
       "refresh",
       "go-back"
     ]
-  }
+  },
+  "cloneOf": "india"
 }
