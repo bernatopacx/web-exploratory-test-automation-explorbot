@@ -8,6 +8,8 @@ export type LocatorConfig = {
 export type AppConfig = {
   id: string;
   displayName: string;
+  /** Suffix for per-app GitHub variables/secrets, e.g. APP_BASE_URL_<envKey>. Defaults to the upper-cased id. */
+  envKey?: string;
   baseUrl: string;
   /** Hostnames treated as production; runs against them are refused unless ALLOW_PRODUCTION_RUN=true. */
   productionHosts?: string[];

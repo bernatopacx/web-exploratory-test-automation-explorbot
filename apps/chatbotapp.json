@@ -1,6 +1,7 @@
 {
   "id": "chatbotapp",
   "displayName": "Chatbot App",
+  "envKey": "CHATBOT_APP",
   "baseUrl": "https://chat.chatbotapp.ai",
   "productionHosts": ["chat.chatbotapp.ai"],
   "jira": {

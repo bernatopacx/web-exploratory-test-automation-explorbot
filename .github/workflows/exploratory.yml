@@ -33,42 +33,83 @@ on:
     - cron: "0 16 * * 1-5"
 
 jobs:
+  setup:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.apps.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select apps for this run
+        id: apps
+        shell: bash
+        env:
+          REQUESTED_APP: ${{ inputs.app_id || github.event.client_payload.app_id || '' }}
+        run: |
+          if [ -n "$REQUESTED_APP" ]; then
+            files="apps/${REQUESTED_APP}.json"
+            [ -f "$files" ] || { echo "::error title=Unknown app::apps/${REQUESTED_APP}.json not found"; exit 1; }
+          else
+            files=$(ls apps/*.json)
+          fi
+          matrix=$(jq -cs '{include: map({app: .id, key: (.envKey // (.id | ascii_upcase | gsub("[^A-Z0-9]"; "_")))})}' $files)
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+          echo "Apps: $matrix"
+
   exploratory:
+    needs: setup
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    name: exploratory (${{ matrix.app }})
     env:
       JIRA_BASE_URL: ${{ secrets.JIRA_BASE_URL }}
       JIRA_EMAIL: ${{ secrets.JIRA_EMAIL }}
       JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
-      JIRA_PROJECT_KEY: ${{ vars.JIRA_PROJECT_KEY || 'CW' }}
-      JIRA_BOARD_ID: ${{ vars.JIRA_BOARD_ID || '362' }}
-      JIRA_ISSUE_KEY: ${{ github.event.client_payload.issue_key || inputs.issue_key || vars.JIRA_ISSUE_KEY || '' }}
-      APP_ID: ${{ inputs.app_id || vars.APP_ID || 'chatbotapp' }}
+      JIRA_ISSUE_KEY: ${{ github.event.client_payload.issue_key || inputs.issue_key || '' }}
+      APP_ID: ${{ matrix.app }}
       ALLOW_GENERATION_TESTS: ${{ inputs.allow_generation || 'false' }}
-      APP_BASE_URL: ${{ vars.APP_BASE_URL || '' }}
+      APP_BASE_URL: ${{ vars[format('APP_BASE_URL_{0}', matrix.key)] || '' }}
       MONKEY_SEED: ${{ github.run_number }}
-      AUTH_STORAGE_STATE_B64: ${{ secrets.AUTH_STORAGE_STATE_B64 }}
+      AUTH_STORAGE_STATE_B64: ${{ secrets[format('AUTH_STORAGE_STATE_B64_{0}', matrix.key)] || '' }}
       HEADED: ${{ inputs.headed || 'false' }}
       EXPLORBOT_ENABLED: ${{ inputs.run_explorbot || 'false' }}
-      EXPLORBOT_TARGET_PATH: ${{ inputs.explorbot_target_path || vars.EXPLORBOT_TARGET_PATH || '' }}
+      EXPLORBOT_TARGET_PATH: ${{ inputs.explorbot_target_path || '' }}
       EXPLORBOT_AI_PROVIDER: ${{ vars.EXPLORBOT_AI_PROVIDER || '' }}
       SYNC_SOURCE_REPOS: "false"
     steps:
       - uses: actions/checkout@v4
+      - name: Resolve app source repositories
+        id: app
+        shell: bash
+        run: |
+          cfg="apps/${APP_ID}.json"
+          for role in frontend backend; do
+            repo=$(jq -r --arg r "$role" '(.sourceRepositories // [])[] | select(.id == $r) | .repository' "$cfg")
+            ref=$(jq -r --arg r "$role" '(.sourceRepositories // [])[] | select(.id == $r) | .ref' "$cfg")
+            path=$(jq -r --arg r "$role" '(.sourceRepositories // [])[] | select(.id == $r) | .path' "$cfg")
+            echo "${role}_repo=${repo}" >> "$GITHUB_OUTPUT"
+            echo "${role}_ref=${ref}" >> "$GITHUB_OUTPUT"
+            echo "${role}_path=${path}" >> "$GITHUB_OUTPUT"
+          done
+          echo "auth_path=$(jq -r '.auth.storageState // ""' "$cfg")" >> "$GITHUB_OUTPUT"
       - name: Checkout frontend source for code intelligence
+        if: ${{ steps.app.outputs.frontend_repo != '' }}
         uses: actions/checkout@v4
         with:
-          repository: ${{ vars.FRONTEND_REPOSITORY || 'hubxco/fe-chatbot' }}
-          ref: ${{ vars.FRONTEND_REF || 'development' }}
-          path: work/repos/fe-chatbot
+          repository: ${{ steps.app.outputs.frontend_repo }}
+          ref: ${{ steps.app.outputs.frontend_ref }}
+          path: ${{ steps.app.outputs.frontend_path }}
           fetch-depth: 0
           token: ${{ secrets.SOURCE_REPOSITORY_TOKEN || github.token }}
       - name: Checkout backend source for code intelligence
+        if: ${{ steps.app.outputs.backend_repo != '' }}
         uses: actions/checkout@v4
         with:
-          repository: ${{ vars.BACKEND_REPOSITORY || 'hubxco/be-chatbot-wl' }}
-          ref: ${{ vars.BACKEND_REF || 'main' }}
-          path: work/repos/be-chatbot-wl
+          repository: ${{ steps.app.outputs.backend_repo }}
+          ref: ${{ steps.app.outputs.backend_ref }}
+          path: ${{ steps.app.outputs.backend_path }}
           fetch-depth: 0
           token: ${{ secrets.SOURCE_REPOSITORY_TOKEN || github.token }}
       - uses: actions/setup-node@v4
@@ -83,7 +124,7 @@ jobs:
         run: |
           missing=0
           if [ -z "${APP_BASE_URL}" ]; then
-            echo "::error title=Missing configuration::APP_BASE_URL repository variable must point to an approved dev/staging URL"
+            echo "::error title=Missing configuration::Repository variable APP_BASE_URL_${{ matrix.key }} must point to an approved dev/staging URL for ${APP_ID}"
             missing=1
           fi
           for name in REQUIRED_JIRA_BASE_URL REQUIRED_JIRA_EMAIL REQUIRED_JIRA_API_TOKEN; do
@@ -98,9 +139,12 @@ jobs:
       - run: npm run typecheck
       - name: Prepare optional authenticated session
         if: ${{ env.AUTH_STORAGE_STATE_B64 != '' }}
+        env:
+          AUTH_PATH: ${{ steps.app.outputs.auth_path }}
         run: |
-          mkdir -p artifacts/auth
-          printf '%s' "$AUTH_STORAGE_STATE_B64" | base64 --decode > artifacts/auth/chatbotapp.json
+          target="${AUTH_PATH:-artifacts/auth/${APP_ID}.json}"
+          mkdir -p "$(dirname "$target")"
+          printf '%s' "$AUTH_STORAGE_STATE_B64" | base64 --decode > "$target"
       - name: Generate baseline mission and cases
         if: ${{ env.EXPLORBOT_ENABLED != 'true' }}
         run: npm run generate
@@ -164,11 +208,16 @@ jobs:
               printf '\n' >> artifacts/evidence/README.md
             fi
           done
+      - name: Remove authenticated session before upload
+        if: always()
+        shell: bash
+        run: rm -rf artifacts/auth
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: exploratory-test-results
+          name: exploratory-test-results-${{ matrix.app }}
           path: |
             artifacts/
             playwright-report/
             test-results/
+            !artifacts/auth/

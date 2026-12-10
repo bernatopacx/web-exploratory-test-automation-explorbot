@@ -12,12 +12,15 @@ Repository secrets:
 - `SOURCE_REPOSITORY_TOKEN`: read-only token that can read the configured private FE and BE repositories
 - `AUTH_STORAGE_STATE_B64` when the target app needs an authenticated browser session
 
-Repository variables:
+Per-app configuration:
 
-- `FRONTEND_REPOSITORY` (default: `hubxco/fe-chatbot`)
-- `FRONTEND_REF` (default: `development`)
-- `BACKEND_REPOSITORY` (default: `hubxco/be-chatbot-wl`)
-- `BACKEND_REF` (default: `main`)
+- Each app is defined in `apps/<id>.json`. Its `sourceRepositories` (FE/BE repository, ref and path) and `jira` project/board are read from that file on every run.
+- `envKey` (optional) is the suffix used for that app's GitHub variables and secrets. It defaults to the upper-cased id, for example `chatbotapp` -> `CHATBOTAPP`.
+- Repository variable `APP_BASE_URL_<envKey>`: approved dev/staging URL for that app. A run for an app without this variable stops at validation; it never falls back to production.
+- Secret `AUTH_STORAGE_STATE_B64_<envKey>` (optional): base64 Playwright storage state for apps that need a signed-in session. It is removed before evidence is uploaded.
+- Hosts listed in `productionHosts` are refused unless `ALLOW_PRODUCTION_RUN=true` is set explicitly.
+
+Scheduled and dispatch runs execute every app under `apps/` as a separate matrix job (`fail-fast: false`). A manual run with `app_id` runs only that app.
 
 The source token should be read-only. Do not put it in `apps/*.json`, an artifact, a report, or a workflow log.
 
