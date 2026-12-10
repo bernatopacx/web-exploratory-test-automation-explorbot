@@ -1,0 +1,60 @@
+{
+  "id": "aiapp",
+  "displayName": "AI App",
+  "envKey": "AIAPP2",
+  "setupStatus": "draft",
+  "setupNotes": [
+    "Observed logged out on 2026-12-10: 'Ask anything...' textarea, 'Send message', 'Log in', quick actions (Help me write, Learn about, Analyze image, Summarize text). Same UI family as chatbotapp.",
+    "TODO: confirm Jira project (AA guessed from name) and board id; FE/BE repositories; production host; whether a signed-in session is needed; envKey AIAPP2 matches the existing GitHub variable."
+  ],
+  "baseUrl": "",
+  "productionHosts": [],
+  "jira": {
+    "projectKey": "AA",
+    "boardId": 0
+  },
+  "capabilities": [
+    "chat"
+  ],
+  "auth": {
+    "required": false,
+    "storageState": "artifacts/auth/aiapp.json"
+  },
+  "ignoredConsoleErrorPatterns": [
+    "Provider's accounts list is empty.",
+    "FedCM get() rejects with NetworkError: Error retrieving a token."
+  ],
+  "locators": {
+    "primaryInput": {
+      "kind": "placeholder",
+      "value": "Ask anything..."
+    },
+    "sendButton": {
+      "kind": "role",
+      "role": "button",
+      "name": "Send message"
+    }
+  },
+  "exploration": {
+    "allowGeneration": false,
+    "maxActions": 30,
+    "maxDurationMs": 20000,
+    "safePathPrefixes": [
+      "/"
+    ]
+  },
+  "explorbot": {
+    "targetPath": "",
+    "maxTests": 3,
+    "knowledgeFile": "artifacts/explorbot/aiapp-knowledge.md",
+    "allowedActions": [
+      "navigate",
+      "open-modal",
+      "type",
+      "click",
+      "scroll",
+      "refresh",
+      "go-back"
+    ]
+  }
+}

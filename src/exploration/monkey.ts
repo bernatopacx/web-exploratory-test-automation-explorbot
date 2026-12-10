@@ -26,8 +26,9 @@ export async function runSafeMonkey(page: Page, config: AppConfig): Promise<void
       await control.click({ timeout: 500, noWaitAfter: true }).catch(() => undefined);
     }
     await page.waitForTimeout(50);
-    const pathname = new URL(page.url()).pathname;
-    if (!config.exploration.safePathPrefixes.some(prefix => pathname.startsWith(prefix))) {
+    const current = new URL(page.url());
+    const sameOrigin = current.origin === new URL(config.baseUrl).origin;
+    if (!sameOrigin || !config.exploration.safePathPrefixes.some(prefix => current.pathname.startsWith(prefix))) {
       await page.goBack({ waitUntil: "domcontentloaded", timeout: 2000 }).catch(() => undefined);
     }
   }

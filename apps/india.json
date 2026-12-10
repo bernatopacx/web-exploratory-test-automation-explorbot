@@ -1,0 +1,60 @@
+{
+  "id": "india",
+  "displayName": "Chatbot (chatbot.app / India)",
+  "envKey": "INDIA",
+  "setupStatus": "draft",
+  "setupNotes": [
+    "Observed logged out on 2026-12-10: same UI family as chatbotapp; branding 'Chatbot', legal/help links point to chatbot.app.",
+    "TODO: confirm Jira project (CI 'Chatbot India' guessed) and board id; FE/BE repositories; production host; auth need."
+  ],
+  "baseUrl": "",
+  "productionHosts": [],
+  "jira": {
+    "projectKey": "CI",
+    "boardId": 0
+  },
+  "capabilities": [
+    "chat"
+  ],
+  "auth": {
+    "required": false,
+    "storageState": "artifacts/auth/india.json"
+  },
+  "ignoredConsoleErrorPatterns": [
+    "Provider's accounts list is empty.",
+    "FedCM get() rejects with NetworkError: Error retrieving a token."
+  ],
+  "locators": {
+    "primaryInput": {
+      "kind": "placeholder",
+      "value": "Ask anything..."
+    },
+    "sendButton": {
+      "kind": "role",
+      "role": "button",
+      "name": "Send message"
+    }
+  },
+  "exploration": {
+    "allowGeneration": false,
+    "maxActions": 30,
+    "maxDurationMs": 20000,
+    "safePathPrefixes": [
+      "/"
+    ]
+  },
+  "explorbot": {
+    "targetPath": "",
+    "maxTests": 3,
+    "knowledgeFile": "artifacts/explorbot/india-knowledge.md",
+    "allowedActions": [
+      "navigate",
+      "open-modal",
+      "type",
+      "click",
+      "scroll",
+      "refresh",
+      "go-back"
+    ]
+  }
+}

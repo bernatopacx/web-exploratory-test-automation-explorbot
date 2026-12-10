@@ -51,7 +51,10 @@ jobs:
           else
             files=$(ls apps/*.json)
           fi
-          matrix=$(jq -cs '{include: map({app: .id, key: (.envKey // (.id | ascii_upcase | gsub("[^A-Z0-9]"; "_")))})}' $files)
+          # Draft app configs run only when requested explicitly via app_id.
+          filter='.'
+          [ -z "$REQUESTED_APP" ] && filter='map(select(.setupStatus != "draft"))'
+          matrix=$(jq -cs "$filter"' | {include: map({app: .id, key: (.envKey // (.id | ascii_upcase | gsub("[^A-Z0-9]"; "_")))})}' $files)
           echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
           echo "Apps: $matrix"
 

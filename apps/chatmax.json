@@ -1,0 +1,66 @@
+{
+  "id": "chatmax",
+  "displayName": "Chatmax App",
+  "setupStatus": "draft",
+  "setupNotes": [
+    "Observed logged out on 2026-12-10: different UI from chatbotapp: 'Toggle Sidebar', 'Apps', model selector (GPT-5 Mini), /imagegeneration route. Legal footer says 'By using Chatbot' and links chatbot.app.",
+    "TODO: no Jira project matching 'Chatmax' found; confirm project/board, FE/BE repositories, production host, auth need."
+  ],
+  "baseUrl": "",
+  "productionHosts": [],
+  "jira": {
+    "projectKey": "",
+    "boardId": 0
+  },
+  "capabilities": [
+    "chat",
+    "images",
+    "apps"
+  ],
+  "auth": {
+    "required": false,
+    "storageState": "artifacts/auth/chatmax.json"
+  },
+  "ignoredConsoleErrorPatterns": [
+    "Provider's accounts list is empty.",
+    "FedCM get() rejects with NetworkError: Error retrieving a token."
+  ],
+  "locators": {
+    "primaryInput": {
+      "kind": "placeholder",
+      "value": "Ask anything..."
+    },
+    "sendButton": {
+      "kind": "role",
+      "role": "button",
+      "name": "Send message"
+    },
+    "sidebarButton": {
+      "kind": "role",
+      "role": "button",
+      "name": "Toggle Sidebar"
+    }
+  },
+  "exploration": {
+    "allowGeneration": false,
+    "maxActions": 30,
+    "maxDurationMs": 20000,
+    "safePathPrefixes": [
+      "/"
+    ]
+  },
+  "explorbot": {
+    "targetPath": "",
+    "maxTests": 3,
+    "knowledgeFile": "artifacts/explorbot/chatmax-knowledge.md",
+    "allowedActions": [
+      "navigate",
+      "open-modal",
+      "type",
+      "click",
+      "scroll",
+      "refresh",
+      "go-back"
+    ]
+  }
+}

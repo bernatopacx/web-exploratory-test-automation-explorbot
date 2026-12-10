@@ -22,6 +22,10 @@ Per-app configuration:
 
 Scheduled and dispatch runs execute every app under `apps/` as a separate matrix job (`fail-fast: false`). A manual run with `app_id` runs only that app.
 
+An app config with `"setupStatus": "draft"` is skipped by scheduled and dispatch runs; it runs only when requested explicitly with `app_id`. Remove the field once its Jira project/board, source repositories, production hosts and auth needs are confirmed (see `setupNotes`).
+
+Monkey exploration only stays on the app's own origin; any click that leaves it (for example a link to the production site) is undone with a back navigation.
+
 The source token should be read-only. Do not put it in `apps/*.json`, an artifact, a report, or a workflow log.
 
 ## What happens on a run

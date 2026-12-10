@@ -15,6 +15,9 @@ export async function loadAppConfig(appId = process.env.APP_ID ?? "chatbotapp"):
 }
 
 function assertNotProduction(config: AppConfig): void {
+  if (!config.baseUrl) {
+    throw new Error(`No base URL for app "${config.id}". Set APP_BASE_URL to an approved dev/staging URL.`);
+  }
   const host = new URL(config.baseUrl).hostname;
   const productionHosts = config.productionHosts ?? [];
   if (productionHosts.includes(host) && process.env.ALLOW_PRODUCTION_RUN !== "true") {
