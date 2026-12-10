@@ -9,6 +9,8 @@ export type AppConfig = {
   id: string;
   displayName: string;
   baseUrl: string;
+  /** Hostnames treated as production; runs against them are refused unless ALLOW_PRODUCTION_RUN=true. */
+  productionHosts?: string[];
   jira: { projectKey: string; boardId: number };
   sourceRepository?: { repository: string; baseRef: string; diffBase?: string; headRef?: string; path?: string };
   sourceRepositories?: Array<{

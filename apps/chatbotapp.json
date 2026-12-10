@@ -2,6 +2,7 @@
   "id": "chatbotapp",
   "displayName": "Chatbot App",
   "baseUrl": "https://chat.chatbotapp.ai",
+  "productionHosts": ["chat.chatbotapp.ai"],
   "jira": {
     "projectKey": "CW",
     "boardId": 362
