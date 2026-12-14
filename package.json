@@ -21,7 +21,8 @@
     "test:smoke": "playwright test tests/smoke.spec.ts",
     "test:exploratory": "playwright test tests/generated.spec.ts --grep exploratory",
     "test:monkey": "playwright test tests/generated.spec.ts --grep monkey",
-    "report": "playwright show-report"
+    "report": "playwright show-report",
+    "auth:save": "tsx scripts/save-auth-state.ts"
   },
   "dependencies": {
     "@playwright/test": "^1.55.0",
